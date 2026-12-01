@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>24 días contigo 💙</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Georgia, serif;
+  background: linear-gradient(180deg, #eaf5ff, #c8e2ff);
+  color: #31577e;
+  text-align: center;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+header {
+  padding: 35px 15px 20px;
+}
+
+h1 {
+  font-size: 2.3em;
+  color: #386da3;
+  margin-bottom: 10px;
+}
+
+.subtitle {
+  font-size: 1.05em;
+  color: #527ba4;
+}
+
+.snow {
+  font-size: 25px;
+  margin: 10px;
+}
+
+.calendar {
+  max-width: 650px;
+  margin: 20px auto;
+  padding: 15px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.door {
+  border: 2px solid #a7ccef;
+  background: #f8fcff;
+  border-radius: 17px;
+  min-height: 100px;
+  padding: 12px 5px;
+  cursor: pointer;
+  box-shadow: 0 4px 8px #8ab5dc55;
+  transition: transform .2s;
+}
+
+.door:hover {
+  transform: scale(1.05);
+}
+
+.door .number {
+  font-size: 25px;
+  font-weight: bold;
+  color: #4679a8;
+}
+
+.door .emoji {
+  font-size: 25px;
+  display: block;
+  margin-top: 5px;
+}
+
+.locked {
+  opacity: .55;
+  cursor: not-allowed;
+  background: #dcecff;
+}
+
+footer {
+  padding: 25px;
+  color: #527ba4;
+}
+
+.modal {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: #183c6388;
+  justify-content: center;
+  align-items: center;
+  padding: 20px;
+  z-index: 5;
+}
+
+.card {
+  background: #f8fcff;
+  border-radius: 25px;
+  padding: 30px 22px;
+  max-width: 420px;
+  width: 100%;
+  box-shadow: 0 10px 30px #234f7880;
+  border: 3px solid #c5e2ff;
+}
+
+.card h2 {
+  color: #386da3;
+}
+
+.message {
+  font-size: 1.15em;
+  line-height: 1.7;
+  white-space: pre-line;
+}
+
+.close {
+  border: none;
+  background: #8bbce9;
+  color: white;
+  padding: 12px 25px;
+  border-radius: 20px;
+  margin-top: 20px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.heart {
+  color: #78a9dc;
+  font-size: 25px;
+}
+
+@media (max-width: 450px) {
+  .calendar {
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .door {
+    min-height: 85px;
+  }
+
+  h1 {
+    font-size: 1.8em;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="snow">❄️ 💙 ❄️</div>
+  <h1>24 días contigo</h1>
+  <p class="subtitle">
+    Un pequeño regalo para ti cada día de diciembre.
+  </p>
+  <p>♡ Hecho con mucho amor ♡</p>
+</header>
+
+<div class="calendar" id="calendar"></div>
+
+<footer>
+  Cada día es bonito porque estás en mi vida 💙
+  <br><br>
+  ❄️ 🎄 ❄️
+</footer>
+
+<div class="modal" id="modal">
+  <div class="card">
+    <div class="heart">♡ ❄️ ♡</div>
+    <h2 id="title"></h2>
+    <p class="message" id="message"></p>
+    <button class="close" onclick="closeModal()">Cerrar 💙</button>
+  </div>
+</div>
+
+<script>
+const surprises = [
+  "Quería que tu diciembre comenzara recordándote cuánto te quiero. Gracias por estar en mi vida y hacerla más bonita. 💙",
+
+  "Una de las cosas que más me gusta de ti es tu manera de ser. No necesitas hacer nada extraordinario para hacerme feliz.",
+
+  "Si pudiera elegir un lugar donde estar hoy, elegiría uno donde pudiera compartir contigo un ratito.",
+
+  "Reto de hoy: dime tres cosas que te gustan de nosotros y yo te diré tres de las mías. 🥹",
+
+  "Esta canción me hace pensar en ti. Hoy quiero que la escuches y recuerdes que hay alguien que te quiere muchísimo. 🎶",
+
+  "Cupón válido por un abrazo largo, de esos que hacen que el mundo se sienta un poquito más tranquilo. 🫂",
+
+  "¿Recuerdas algún momento bonito que hayamos vivido? Yo espero que tengamos muchísimos más recuerdos así.",
+
+  "Si hoy tienes un día difícil, recuerda que no tienes que ser perfecto ni tener todo resuelto. Eres importante y mereces cosas bonitas.",
+
+  "Pregunta del día: ¿cuál sería nuestra cita perfecta si pudiéramos ir a cualquier lugar? ✨",
+
+  "Hoy quiero recordarte que admiro muchas cosas de ti, incluso esas que quizás tú no notas.",
+
+  "Un pequeño recordatorio: eres mi personita favorita para contarle cosas, reírme y compartir mis días. 💙",
+
+  "Me gusta quererte, conocerte cada día un poquito más y construir recuerdos contigo.",
+
+  "Cupón para una cita juntos: tú eliges qué hacemos y yo pongo las ganas de pasar tiempo contigo. 🎁",
+
+  "Adivinanza: ¿qué cosa puede hacer que un día normal se vuelva especial sin costar nada? ¡Un ratito contigo!",
+
+  "Me encanta guardar recuerdos contigo, porque después puedo volver a ellos y sonreír.",
+
+  "Cinco cosas que admiro de ti: tu forma de pensar, tus gustos, tu esfuerzo, tu personalidad y esa manera única de ser tú.",
+
+  "Actividad de hoy: inventemos un plan que nos gustaría hacer juntos durante las vacaciones. 🌟",
+
+  "Te dedico una playlist imaginaria llena de canciones que me recuerdan a ti, a nosotros y a todos nuestros momentos.",
+
+  "Si hoy me extrañas, recuerda que también hay momentos en los que yo pienso en ti y sonrío sin darme cuenta.",
+
+  "Este es un pequeño dibujo imaginario de un corazón que te manda muchos besitos. 💌",
+
+  "Uno de mis recuerdos favoritos contigo merece quedarse guardado para siempre. Gracias por formar parte de mi vida.",
+
+  "Tu regalo de hoy es una promesa de un nuevo recuerdo bonito que todavía nos falta vivir. 🎁",
+
+  "Mañana es Nochebuena y quería decirte que me alegra mucho tenerte en mi vida. Gracias por tantos momentos bonitos.",
+
+  "¡Feliz Navidad, mi amor! 🎄💙 Gracias por compartir conmigo este diciembre. Espero que hoy recibas mucho cariño, alegría y cosas bonitas. Te quiero muchísimo."
+];
+
+const emojis = [
+  "💌","❄️","💙","🎁","🎵","🫂",
+  "⭐","☁️","🎀","💫","🧸","💌",
+  "🎄","❄️","💙","🎁","🌟","🎶",
+  "🫂","💌","⭐","🎁","❄️","🎄"
+];
+
+const calendar = document.getElementById("calendar");
+
+for (let i = 0; i < 24; i++) {
+  const day = i + 1;
+  const button = document.createElement("button");
+  button.className = "door";
+  button.id = "day" + day;
+
+  button.innerHTML = `
+    <span class="number">${day}</span>
+    <span class="emoji">${emojis[i]}</span>
+  `;
+
+  button.onclick = () => openDay(day);
+  calendar.appendChild(button);
+}
+
+function openDay(day) {
+  const today = new Date();
+  const month = today.getMonth();
+  const date = today.getDate();
+
+  if (month !== 11 || date < day) {
+    alert("Esta sorpresita todavía está esperando su día 💙🎄");
+    return;
+  }
+
+  document.getElementById("title").innerText =
+    "Día " + day + " 💙";
+
+  document.getElementById("message").innerText =
+    surprises[day - 1];
+
+  document.getElementById("modal").style.display = "flex";
+}
+
+function closeModal() {
+  document.getElementById("modal").style.display = "none";
+}
+</script>
+
+</body>
+</html>
+
